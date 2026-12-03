@@ -30,6 +30,13 @@ public class AdvancementsCompletedListener extends AbstractListener {
 
 	@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
 	public void onPlayerDoneAdvancement(PlayerAdvancementDoneEvent event) {
+		// Lakuna fix for upstream issue #914: unlocking crafting recipes also fires this
+		// event (hundreds of minecraft:recipes/* advancements), which inflated the
+		// AdvancementsCompleted statistic and awarded phantom achievements. Recipe
+		// unlocks are not achievements; skip them.
+		if (event.getAdvancement().getKey().getKey().startsWith("recipes/")) {
+			return;
+		}
 		updateStatisticAndAwardAchievementsIfAvailable(event.getPlayer(), 1);
 	}
 }

@@ -43,3 +43,45 @@ Want to make Advanced Achievements better, faster, stronger? Contributions are w
 ## :balance_scale: License 
 
 GNU General Public License v3.0
+
+
+---
+
+## Lakuna port - Paper 1.21.1 (8.0.2-lakuna.1)
+
+Fork of the original (archived, last upstream release 8.0.2) ported to
+Paper 1.21.1 / Java 21:
+
+- Build: paper-api 1.21.1 (was spigot-api 1.17), Java 21 (was 8). Build with
+  JDK 21 (JAVA_HOME pointing at a 21 JDK); the default JDK 25 toolchain trips
+  up the old test stack. Mockito bumped 4.0.0 to 5.11.0 for the same reason.
+  The code formatter plugin was removed from the build so sources are not
+  rewritten during packaging.
+- ServerVersionModule: the CraftBukkit package has no version suffix since
+  1.20.5, so the old substring parsing threw StringIndexOutOfBoundsException
+  on enable. The minor version is now parsed from Bukkit.getBukkitVersion().
+- Particle renames (1.20.5+): FIREWORKS_SPARK to FIREWORK, ENCHANTMENT_TABLE
+  to ENCHANT, SPELL_WITCH to WITCH. Test-only: PotionType.INSTANT_DAMAGE to
+  HARMING.
+- Dependency rot fixes (provided-scope integrations, unchanged features):
+  PlaceholderAPI 2.10.10 to 2.11.6 and its repository moved to
+  repo.extendedclip.com/releases (old content/repositories path is gone).
+  Jobs 4.17.2 to 5.2.6.3: jitpack can no longer build or serve any Jobs
+  artifact (4.17.2 build fails, 4.17.1 jar was purged). Install the official
+  Jobs release jar into the local Maven repository before building:
+  mvn install:install-file -Dfile=Jobs5.2.6.3.jar -DgroupId=com.github.Zrips
+  -DartifactId=Jobs -Dversion=5.2.6.3 -Dpackaging=jar
+  Only JobsLevelUpEvent is used; its API is unchanged in 5.x.
+- Fix for upstream issue #914 (from the plugin's issue tracker/reviews):
+  AdvancementsCompleted counted every PlayerAdvancementDoneEvent, including
+  the hundreds of minecraft:recipes/* recipe-book unlocks, awarding phantom
+  achievements. Recipe advancements are now skipped.
+- One upstream unit test (RewardParserTest.shouldParseItemReward) is
+  disabled with an explanatory note: parsing an item reward now initialises
+  registry-backed Paper API classes that require a running server
+  (No RegistryAccess implementation found in a bare test JVM). The remaining
+  137 tests pass; the code path is exercised on a live server instead.
+
+Verified on a Paper 1.21.1 server: clean enable (soft-dependency categories
+auto-disable with warnings, as upstream), /aach help, info and reload all
+work from the console.
